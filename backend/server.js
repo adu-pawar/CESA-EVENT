@@ -36,8 +36,9 @@ const PORT = Number(process.env.PORT) || 5000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/cesa";
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
 const allowedOrigins =
+ const allowedOrigins =
   CORS_ORIGIN === "*"
-    ? true
+    ? "*"
     : [
         ...CORS_ORIGIN.split(",")
           .map((s) => s.trim())
@@ -48,15 +49,8 @@ const allowedOrigins =
 app.use(
   cors({
     origin: allowedOrigins,
-    credentials: true,
-  }),
-);
-
-app.use(
-  cors({
-    origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    credentials: true,
+    credentials: CORS_ORIGIN !== "*",
   })
 );
 // 15mb limit allows uploading compressed images and PDF rulebooks as data URLs
