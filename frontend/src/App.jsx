@@ -419,16 +419,6 @@ function App() {
           >
             About
           </a>
-          <a
-            href="#/admin"
-            className={`nav-cta ${route.page === "admin" ? "nav-cta-active" : ""}`}
-            onClick={(e) => {
-              e.preventDefault();
-              navigate("/admin");
-            }}
-          >
-            Admin
-          </a>
         </nav>
       </header>
 
