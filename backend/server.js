@@ -35,10 +35,19 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/cesa";
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
+const allowedOrigins =
+  CORS_ORIGIN === "*"
+    ? true
+    : [
+        ...CORS_ORIGIN.split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        "https://adu-pawar.github.io",
+      ];
 
 app.use(
   cors({
-    origin:[ CORS_ORIGIN === "*" ? true : CORS_ORIGIN.split(",").map((s) => s.trim()),"https://adu-pawar.github.io/CESA-EVENT"],
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
@@ -144,6 +153,10 @@ app.get("/api/settings", async (_req, res, next) => {
     next(err);
   }
 });
+
+app.get("/",(req,res)=>{
+  res.send("hello world")
+})
 
 app.put("/api/settings", requireAdminAuth, async (req, res, next) => {
   try {
