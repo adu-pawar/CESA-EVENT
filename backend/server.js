@@ -35,7 +35,6 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/cesa";
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
-const allowedOrigins =
  const allowedOrigins =
   CORS_ORIGIN === "*"
     ? "*"
