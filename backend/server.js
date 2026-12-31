@@ -51,6 +51,16 @@ app.use(
     credentials: true,
   }),
 );
+
+import cors from "cors";
+
+app.use(
+  cors({
+    origin: allowedOrigins,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    credentials: true,
+  })
+);
 // 15mb limit allows uploading compressed images and PDF rulebooks as data URLs
 app.use(express.json({ limit: "15mb" }));
 
