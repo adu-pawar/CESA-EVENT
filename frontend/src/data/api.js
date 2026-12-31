@@ -1,7 +1,7 @@
 import FFscore from "../imgs/ffscore.jpg";
 import { DEFAULT_SCORE_COLUMNS } from "./store";
 
-export const API_BASE = import.meta.env.VITE_API_URL || "/api";
+export const API_BASE = import.meta.env.VITE_API_URL || "https://cesa-event.onrender.com/api";
 const TOKEN_KEY = "cesa_auth_token_v1";
 
 export function getAuthToken() {

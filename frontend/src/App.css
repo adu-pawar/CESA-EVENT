@@ -2078,25 +2078,34 @@ h1 {
   /* Hero */
 
   .hero-section {
-    min-height: 700px;
+    min-height: 480px;
+    padding-bottom: 48px;
+    display: flex;
+    align-items: center;
   }
 
   .hero-content {
-    width: calc(100% - 40px);
-
-    margin-left: 20px;
-
-    padding-top: 100px;
+    width: calc(100% - 32px);
+    margin: 0 auto;
+    padding-top: 84px;
   }
 
   .hero-content h1 {
-    font-size: 48px;
+    font-size: clamp(32px, 10.5vw, 46px);
+    line-height: 1;
+    margin: 14px 0 16px;
+    overflow-wrap: break-word;
   }
 
   .hero-copy {
     font-size: 13px;
+    line-height: 1.5;
+    max-width: 100%;
+  }
 
-    max-width: 310px;
+  .hero-blueprint,
+  .hero-structure {
+    display: none;
   }
 
   .hero-actions {
@@ -2566,31 +2575,35 @@ h1 {
 
 @media (max-width: 640px) {
   .reg-timer-section {
-    padding: 40px 0;
+    padding: 36px 0;
   }
   .reg-timer-hud {
-    padding: 24px 18px 28px;
+    padding: 20px 16px 24px;
+  }
+  .reg-timer-hud-content {
+    gap: 14px;
   }
   .reg-timer-hud-title {
-    font-size: 12px;
-    letter-spacing: 0.18em;
+    font-size: 11px;
+    letter-spacing: 0.16em;
   }
   .reg-timer-grid {
-    gap: 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
   }
   .reg-timer-circle {
-    width: 82px;
-    height: 82px;
+    width: 66px;
+    height: 66px;
   }
   .reg-timer-icon {
-    width: 13px;
-    height: 13px;
+    width: 11px;
+    height: 11px;
   }
   .reg-timer-circle-inner strong {
-    font-size: 19px;
+    font-size: 16px;
   }
   .reg-timer-circle-inner span {
-    font-size: 10px;
+    font-size: 9px;
   }
 }
 

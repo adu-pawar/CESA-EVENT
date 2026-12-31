@@ -1550,6 +1550,16 @@
   pointer-events: none;
 }
 
+@media (max-width: 650px) {
+  .hero-video-overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(20, 28, 36, 0.72) 0%,
+      rgba(20, 28, 36, 0.86) 100%
+    );
+  }
+}
+
 .hero-section-video .hero-grid {
   z-index: 1;
 }

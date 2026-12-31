@@ -38,7 +38,7 @@ const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
 
 app.use(
   cors({
-    origin: CORS_ORIGIN === "*" ? true : CORS_ORIGIN.split(",").map((s) => s.trim()),
+    origin:[ CORS_ORIGIN === "*" ? true : CORS_ORIGIN.split(",").map((s) => s.trim()),"https://adu-pawar.github.io/CESA-EVENT"],
     credentials: true,
   }),
 );
