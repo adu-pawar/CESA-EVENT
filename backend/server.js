@@ -35,21 +35,15 @@ const app = express();
 const PORT = Number(process.env.PORT) || 5000;
 const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/cesa";
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "*";
- const allowedOrigins =
-  CORS_ORIGIN === "*"
-    ? "*"
-    : [
-        ...CORS_ORIGIN.split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        "https://adu-pawar.github.io",
-      ];
+const allowedOrigins = [
+  "https://adu-pawar.github.io",
+];
 
 app.use(
   cors({
     origin: allowedOrigins,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    credentials: CORS_ORIGIN !== "*",
+    credentials: true,
   })
 );
 // 15mb limit allows uploading compressed images and PDF rulebooks as data URLs
