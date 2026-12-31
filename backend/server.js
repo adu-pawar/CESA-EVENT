@@ -1458,6 +1458,21 @@ async function start() {
     await ensureSeeded();
     app.listen(PORT, () => {
       console.log(`CESA backend running`);
+      const baseUrl = (
+        process.env.RENDER_EXTERNAL_URL ||
+        process.env.SELF_URL ||
+        `http://127.0.0.1:${PORT}`
+      ).replace(/\/+$/, "");
+      const healthUrl = `${baseUrl}/api/health`;
+      setInterval(async () => {
+        try {
+          const res = await fetch(healthUrl);
+          const data = await res.json();
+          console.log("Health check:", res.status, data);
+        } catch (err) {
+          console.error("Health check error:", err?.message || err);
+        }
+      }, 5000).unref();
     });
   } catch (err) {
     console.error("Failed to start backend:", err.message);
