@@ -1,122 +1,94 @@
-import { useEffect, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 
-function pad2(n) {
-  return String(Math.max(0, n)).padStart(2, "0");
+const TIME_UNITS = [
+  ["days", "DAYS"],
+  ["hours", "HOURS"],
+  ["minutes", "MINUTES"],
+  ["seconds", "SECONDS"],
+];
+
+function pad2(value) {
+  return String(Math.max(0, value)).padStart(2, "0");
 }
 
-function UnitIcon({ type }) {
-  if (type === "days") {
-    return (
-      <svg viewBox="0 0 24 24" className="reg-timer-icon" aria-hidden="true">
-        <rect
-          x="3"
-          y="5"
-          width="18"
-          height="16"
-          rx="2.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M3 10h18M8 3v4M16 3v4M8 14h2M12 14h2M16 14h0.5M8 17.5h2M12 17.5h2"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-        />
-      </svg>
-    );
-  }
-  if (type === "hours") {
-    return (
-      <svg viewBox="0 0 24 24" className="reg-timer-icon" aria-hidden="true">
-        <circle
-          cx="12"
-          cy="12"
-          r="9"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M12 7v5l3.5 2"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-  if (type === "min") {
-    return (
-      <svg viewBox="0 0 24 24" className="reg-timer-icon" aria-hidden="true">
-        <circle
-          cx="12"
-          cy="13"
-          r="8"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M10 3h4M12 3v2M18 6l1.5-1.5M12 13l3-2.5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
+function getTimeParts(targetMs, now) {
+  const totalSeconds = Math.max(0, Math.floor((targetMs - now) / 1000));
+
+  return {
+    days: Math.floor(totalSeconds / 86400),
+    hours: Math.floor((totalSeconds % 86400) / 3600),
+    minutes: Math.floor((totalSeconds % 3600) / 60),
+    seconds: totalSeconds % 60,
+  };
+}
+
+function SlidingDigit({ value }) {
+  const [shown, setShown] = useState(value);
+  const [previous, setPrevious] = useState(value);
+  const [phase, setPhase] = useState("idle");
+  const displayedRef = useRef(value);
+
+  useEffect(() => {
+    if (value === displayedRef.current) return undefined;
+
+    setPrevious(displayedRef.current);
+    displayedRef.current = value;
+    setShown(value);
+    setPhase("moving");
+
+    const timeoutId = window.setTimeout(() => setPhase("idle"), 460);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [value]);
+
   return (
-    <svg viewBox="0 0 24 24" className="reg-timer-icon" aria-hidden="true">
-      <path
-        d="M13 2L4.5 13.5H11.5L10.5 22L19.5 10.5H12.5L13 2Z"
-        fill="currentColor"
-      />
-    </svg>
+    <span className="reg-timer-digit-window" aria-hidden="true">
+      <span className={`reg-timer-digit-track is-${phase}`}>
+        {phase !== "idle" && <span>{previous}</span>}
+        <span>{shown}</span>
+      </span>
+    </span>
   );
 }
 
-function TimerCircle({ value, label, iconType, progress, isPulse = false }) {
-  const radius = 50;
-  const circumference = 2 * Math.PI * radius;
-  const clamped = Math.max(0.18, Math.min(1, progress));
-  const offset = circumference * (1 - clamped);
+const CountdownUnit = memo(function CountdownUnit({
+  value,
+  label,
+  progress,
+  tone,
+}) {
+  const digits = pad2(value);
 
   return (
-    <div className={`reg-timer-circle ${isPulse ? "is-pulse" : ""}`}>
-      <svg
-        className="reg-timer-ring"
-        viewBox="0 0 116 116"
-        aria-hidden="true"
-      >
-        <circle className="reg-timer-ring-bg" cx="58" cy="58" r={radius} />
-        <circle
-          className="reg-timer-ring-fg"
-          cx="58"
-          cy="58"
-          r={radius}
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-        />
-      </svg>
-      <div className="reg-timer-circle-inner">
-        <UnitIcon type={iconType} />
-        <strong>{pad2(value)}</strong>
-        <span>{label}</span>
+    <div className={`reg-timer-unit reg-timer-unit-${tone}`}>
+      <div className="reg-timer-number" aria-label={`${value} ${label.toLowerCase()}`}>
+        {digits.split("").map((digit, index) => (
+          <SlidingDigit key={`${index}-${digits.length}`} value={digit} />
+        ))}
       </div>
+      <span className="reg-timer-unit-label">{label}</span>
+      <span className="reg-timer-progress" aria-hidden="true">
+        <span style={{ width: `${Math.max(0, Math.min(1, progress)) * 100}%` }} />
+      </span>
     </div>
   );
+});
+
+function formatTargetDate(targetMs) {
+  if (!targetMs) return "DATE TO BE ANNOUNCED";
+  return new Intl.DateTimeFormat("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(targetMs);
 }
 
 export default function RegistrationTimer({ settings, onNavigate }) {
   const [now, setNow] = useState(() => Date.now());
-
   const showTimer = settings?.showRegistrationTimer !== false;
   const targetMs = settings?.registrationStartAt
     ? new Date(settings.registrationStartAt).getTime()
@@ -124,109 +96,118 @@ export default function RegistrationTimer({ settings, onNavigate }) {
   const validTarget = Number.isFinite(targetMs) && targetMs > 0 ? targetMs : 0;
 
   useEffect(() => {
-    if (!showTimer || !validTarget) return undefined;
-    setNow(Date.now());
-    const id = setInterval(() => {
-      setNow(Date.now());
+    if (!showTimer || !validTarget || validTarget <= Date.now()) {
+      return undefined;
+    }
+
+    const id = window.setInterval(() => {
+      const currentTime = Date.now();
+      setNow(currentTime);
+      if (currentTime >= validTarget) window.clearInterval(id);
     }, 1000);
-    return () => clearInterval(id);
+
+    return () => window.clearInterval(id);
   }, [showTimer, validTarget]);
 
   if (!showTimer) return null;
 
-  const remainingMs = validTarget ? Math.max(0, validTarget - now) : 0;
-  const isTimerStopped = remainingMs <= 0;
-
-  const totalSeconds = Math.floor(remainingMs / 1000);
-  const days = Math.floor(totalSeconds / 86400);
-  const hours = Math.floor((totalSeconds % 86400) / 3600);
-  const minutes = Math.floor((totalSeconds % 3600) / 60);
-  const seconds = totalSeconds % 60;
-
+  const time = getTimeParts(validTarget, now);
+  const isTimerStopped = !validTarget || validTarget <= now;
   const showButton =
     isTimerStopped && settings?.showRegistrationButtonAfterTimer !== false;
-
   const title = isTimerStopped
     ? settings?.registrationOpenTitle || "REGISTRATIONS ARE NOW OPEN!"
     : settings?.registrationTimerTitle || "EVENT STARTS IN";
-
+  const subtitle =
+    settings?.registrationTimerSubtitle ||
+    "Get ready! Event registrations will open soon.";
   const buttonText = settings?.registrationButtonText || "Register Now";
 
   return (
     <section className="reg-timer-section" aria-label="Registration countdown">
+      <div className="reg-timer-ambient" aria-hidden="true">
+        <span className="reg-timer-orb reg-timer-orb-one" />
+        <span className="reg-timer-orb reg-timer-orb-two" />
+        <div className="reg-timer-particles">
+          {Array.from({ length: 10 }, (_, index) => (
+            <span key={index} />
+          ))}
+        </div>
+      </div>
+
       <div className="container reg-timer-outer">
+        <header className="reg-timer-intro">
+          <p className="reg-timer-eyebrow">
+            <span />
+            CESA FEST <i>·</i> VPKBIET BARAMATI
+          </p>
+          <h2 className="reg-timer-event-title">
+            <span>COUNTING DOWN</span>
+            <strong>TO WHAT&apos;S NEXT.</strong>
+          </h2>
+          <p className="reg-timer-subtitle">{subtitle}</p>
+        </header>
+
         {showButton && (
-          <div className="reg-timer-cta-wrap">
-            <a
-              href="#/events"
-              className="button button-orange reg-timer-btn"
-              onClick={(e) => {
-                e.preventDefault();
-                onNavigate("/events");
-              }}
-            >
-              {buttonText} <span>↗</span>
-            </a>
-          </div>
+          <a
+            href="#/events"
+            className="button button-orange reg-timer-btn"
+            onClick={(event) => {
+              event.preventDefault();
+              onNavigate("/events");
+            }}
+          >
+            {buttonText} <span>↗</span>
+          </a>
         )}
 
         <div className="reg-timer-hud">
-          <svg
-            className="reg-timer-hud-svg"
-            viewBox="0 0 800 240"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <linearGradient id="hudGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#ffdf6b" />
-                <stop offset="45%" stopColor="#ffb703" />
-                <stop offset="100%" stopColor="#ffd166" />
-              </linearGradient>
-            </defs>
-            <path
-              className="reg-timer-hud-path"
-              d="M 78 28 L 195 28 L 214 10 L 586 10 L 605 28 L 722 28 Q 748 28 762 56 L 784 114 Q 792 136 778 164 L 748 206 Q 734 226 704 226 L 96 226 Q 66 226 52 206 L 22 164 Q 8 136 16 114 L 38 56 Q 52 28 78 28 Z"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-
           <div className="reg-timer-hud-content">
-            <h2 className="reg-timer-hud-title">{title}</h2>
+            <div className="reg-timer-status">
+              <span className="reg-timer-status-dot" />
+              <h3 className="reg-timer-hud-title">{title}</h3>
+            </div>
 
             <div
-              className={`reg-timer-grid ${isTimerStopped ? "is-stopped" : ""}`}
+              className={`reg-timer-grid${isTimerStopped ? " is-stopped" : ""}`}
               role="timer"
               aria-live="off"
+              aria-label="Event countdown"
             >
-              <TimerCircle
-                value={days}
-                label="Days"
-                iconType="days"
-                progress={isTimerStopped ? 0.25 : Math.min(days, 30) / 30}
-              />
-              <TimerCircle
-                value={hours}
-                label="Hours"
-                iconType="hours"
-                progress={isTimerStopped ? 0.25 : hours / 24}
-              />
-              <TimerCircle
-                value={minutes}
-                label="Min"
-                iconType="min"
-                progress={isTimerStopped ? 0.25 : minutes / 60}
-              />
-              <TimerCircle
-                value={seconds}
-                label="Sec"
-                iconType="sec"
-                progress={isTimerStopped ? 0.25 : seconds / 60}
-                isPulse={!isTimerStopped}
-              />
+              {TIME_UNITS.map(([unit, label]) => {
+                const progress =
+                  unit === "days"
+                    ? Math.min(time.days, 30) / 30
+                    : time[unit] / (unit === "hours" ? 24 : 60);
+                return (
+                  <CountdownUnit
+                    key={unit}
+                    tone={unit}
+                    value={time[unit]}
+                    label={label}
+                    progress={isTimerStopped ? 0 : progress}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="reg-timer-date">
+              <span className="reg-timer-date-line" />
+              <span className="reg-timer-date-label">EVENT DATE</span>
+              <time
+                dateTime={
+                  validTarget ? new Date(validTarget).toISOString() : undefined
+                }
+              >
+                {formatTargetDate(validTarget)}
+              </time>
+              <span className="reg-timer-date-line" />
             </div>
           </div>
         </div>
+        <p className="reg-timer-footnote">
+          <span>✦</span> SOMETHING EXTRAORDINARY IS ON THE HORIZON <span>✦</span>
+        </p>
       </div>
     </section>
   );

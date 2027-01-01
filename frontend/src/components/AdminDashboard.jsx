@@ -1295,11 +1295,11 @@ export default function AdminDashboard({
               ← Back to Website
             </a>
           </div>
-          <p className="admin-local-note">
+          {/* <p className="admin-local-note">
             Connected to <strong>Express + MongoDB</strong> backend. All events,
             QR images, and student registrations are stored securely in MongoDB
             and protected by JWT authentication.
-          </p>
+          </p> */}
         </div>
       </div>
     );
@@ -1775,7 +1775,7 @@ export default function AdminDashboard({
               )}
             </div>
 
-            <div className="admin-storage-banner">
+            {/* <div className="admin-storage-banner">
               <strong>Connected to MongoDB:</strong> All events, QR codes, and
               student registrations from any device are saved live in your
               MongoDB database via the Express API.
@@ -1784,7 +1784,7 @@ export default function AdminDashboard({
                   Connection warning: {apiError}
                 </div>
               )}
-            </div>
+             </div> */}
           </div>
         )}
 
