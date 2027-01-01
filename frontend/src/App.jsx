@@ -136,29 +136,17 @@ function App() {
 
     let cancelled = false;
 
-    const unlockOnInteract = () => {
-      if (cancelled) return;
-      const el = heroVideoRef.current;
-      if (!el) return;
-      el.play().catch(() => {});
-      window.removeEventListener("pointerdown", unlockOnInteract);
-      window.removeEventListener("keydown", unlockOnInteract);
-    };
-
     video.muted = false;
+    video.defaultMuted = false;
     video.volume = 1;
-    video.play().catch(() => {
-      if (cancelled) return;
-      video.muted = false;
-      video.play().catch(() => {});
-      window.addEventListener("pointerdown", unlockOnInteract, { once: true });
-      window.addEventListener("keydown", unlockOnInteract, { once: true });
+    video.play().catch((error) => {
+      if (!cancelled) {
+        console.error("Hero background video could not autoplay.", error);
+      }
     });
 
     return () => {
       cancelled = true;
-      window.removeEventListener("pointerdown", unlockOnInteract);
-      window.removeEventListener("keydown", unlockOnInteract);
     };
   }, [route.page]);
 
